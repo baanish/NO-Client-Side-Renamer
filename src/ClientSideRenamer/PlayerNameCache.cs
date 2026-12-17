@@ -24,6 +24,10 @@ internal static class PlayerNameCache
             PlayerNameCacheRef(player) = null;
             LastRequestedNameTimeRef(player) = float.NegativeInfinity;
             player.Steam_OnPersonaStateChanged();
+            if (player.Aircraft != null)
+            {
+                player.Aircraft.SetUnitName();
+            }
         }
     }
 }
