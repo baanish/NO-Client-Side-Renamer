@@ -10,14 +10,16 @@ Commit the reviewed release source without creating the tag. Confirm the working
 pwsh -NoProfile -File .\build\Release.ps1 -GamePath 'D:\SteamLibrary\steamapps\common\Nuclear Option'
 ```
 
-The script refuses a dirty working tree by default. It reads the version from `ClientSideRenamer.csproj` and verifies that `Plugin.PluginVersion` and the built assembly match it. It then performs a clean Release build and runs the tests without rebuilding.
+The script refuses a dirty working tree by default. It reads the version from `ClientSideRenamer.csproj` and verifies that `Plugin.PluginVersion` and the built assembly match it. It then performs a clean Release build, which leaves the local source folder out of the DLL, and runs the tests without rebuilding.
+
+BepInEx requires a plain version number. In `ClientSideRenamer.csproj`, put the beta label, such as `beta-1`, in `PrereleaseLabel`. The script includes the label in the package names and the package README. For a release without a label, leave `PrereleaseLabel` empty.
 
 The script writes these ignored artifacts:
 
 ```text
 artifacts/
-  ClientSideRenamer-v0.1.1-nomm.zip
-  ClientSideRenamer-v0.1.1-plugin-only.zip
+  ClientSideRenamer-v0.3.0-beta-1-nomm.zip
+  ClientSideRenamer-v0.3.0-beta-1-plugin-only.zip
   SHA256SUMS.txt
 ```
 
@@ -41,10 +43,12 @@ Neither archive contains game assemblies, BepInEx, Configuration Manager, genera
 
 ## Publish the GitHub prerelease
 
-Review the source diff and [release notes](release-notes/v0.1.1.md) before committing. Build the packages from that clean commit. Create the annotated `v0.1.1` tag only after build, test, and package validation pass. Push the commit and tag, then publish a GitHub prerelease with these assets in this order:
+Review the source diff and [release notes](release-notes/v0.3.0-beta-1.md) before committing. Build the packages from that clean commit. Create the annotated `v0.3.0-beta-1` tag only after the build, tests, and package validation pass.
 
-1. `ClientSideRenamer-v0.1.1-nomm.zip`
-2. `ClientSideRenamer-v0.1.1-plugin-only.zip`
+Push the commit and tag, then publish a GitHub prerelease. **Do not mark it as the latest release.** Upload the assets in this order:
+
+1. `ClientSideRenamer-v0.3.0-beta-1-nomm.zip`
+2. `ClientSideRenamer-v0.3.0-beta-1-plugin-only.zip`
 3. `SHA256SUMS.txt`
 
 The NOMM archive must be the first uploaded asset because the registry uses the first release asset as the default package when a release contains several assets.
