@@ -1,6 +1,7 @@
 using HarmonyLib;
 using NuclearOption.Networking;
 using NuclearOption.PhysicalHUD;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace ClientSideRenamer;
@@ -18,6 +19,12 @@ internal static class PlayerNameCache
 
     private static readonly AccessTools.FieldRef<TargetMarker, Text> MapMarkerPlayerTextRef =
         AccessTools.FieldRefAccess<TargetMarker, Text>("infoPlayer");
+
+    private static readonly AccessTools.FieldRef<InfoPanel_PlayerEntry, Player> FactionPanelPlayerRef =
+        AccessTools.FieldRefAccess<InfoPanel_PlayerEntry, Player>("player");
+
+    private static readonly AccessTools.FieldRef<InfoPanel_PlayerEntry, InfoPanel_Faction> FactionPanelRef =
+        AccessTools.FieldRefAccess<InfoPanel_PlayerEntry, InfoPanel_Faction>("factionInfoPanel");
 
     public static void RefreshAll()
     {
@@ -38,7 +45,33 @@ internal static class PlayerNameCache
             }
         }
 
+        RefreshLabels();
+    }
+
+    public static void RefreshLabels()
+    {
         RefreshTargetLabels();
+        RefreshPlayerLists();
+    }
+
+    private static void RefreshPlayerLists()
+    {
+        foreach (var entry in UnityEngine.Object.FindObjectsByType<InfoPanel_PlayerEntry>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var player = FactionPanelPlayerRef(entry);
+            if (player != null)
+            {
+                entry.SetPlayer(player, FactionPanelRef(entry));
+            }
+        }
+
+        foreach (var entry in UnityEngine.Object.FindObjectsByType<LeaderboardPlayerEntry>(FindObjectsSortMode.None))
+        {
+            if (entry.Player != null)
+            {
+                entry.Setup(entry.Player);
+            }
+        }
     }
 
     private static void RefreshTargetLabels()

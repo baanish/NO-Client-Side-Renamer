@@ -47,6 +47,14 @@ The tradeoff is process-wide scope. When a player hosts, client and server behav
 
 **Release contract:** a vanilla peer must always see the original Steam name in both join directions. Any alias visible on the vanilla peer or in network-visible server output fails host-mode support. Host-local logs, ban-list labels, and local third-party recordings may contain an alias because they run after the central resolver; that does not by itself prove network propagation.
 
+## Decision: show Map Overhaul display names at the label only
+
+**Status:** accepted.
+
+[SharedDisplayNames.cs](../src/ClientSideRenamer/SharedDisplayNames.cs) finds Map Overhaul's `SharedDisplayNames` class by reflection, so neither mod references the other. Map Overhaul decides which names are valid and falls back to the Steam name when a chosen name copies another player's. The Renamer has no rule of its own for either.
+
+[SharedNameLabels.cs](../src/ClientSideRenamer/SharedNameLabels.cs) changes the result of `Player.GetDisplayName`, after the resolver above. A chosen name comes from another player, so it must not reach files. The hook leaves it out while the game builds an aircraft's unit name (written to the log and recordings) or a block list or ban list entry. Text built from the unit name, such as the kill feed, therefore keeps the Steam name.
+
 ## Decision: prefer SteamID64 and isolate name fallback
 
 **Status:** accepted.

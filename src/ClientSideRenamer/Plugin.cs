@@ -9,6 +9,7 @@ namespace ClientSideRenamer;
 [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
 [BepInProcess("NuclearOption.exe")]
 [BepInDependency(ConfigurationManagerGuid, BepInDependency.DependencyFlags.SoftDependency)]
+[BepInDependency(SharedDisplayNames.MapOverhaulGuid, BepInDependency.DependencyFlags.SoftDependency)]
 internal sealed class Plugin : BaseUnityPlugin
 {
     internal const string PluginGuid = "com.baanish.nuclearoption.clientsiderenamer";
@@ -28,6 +29,8 @@ internal sealed class Plugin : BaseUnityPlugin
     private bool _reconfigurePending;
     private bool _watcherRebindPending;
     private bool _refreshPending;
+    private bool _labelRefreshPending;
+    private bool _sharedNameFailureLogged;
 
     internal new ManualLogSource Logger => base.Logger;
     internal int AliasCount => _aliases?.Current.Count ?? 0;
@@ -49,13 +52,31 @@ internal sealed class Plugin : BaseUnityPlugin
         try
         {
             _harmony = new Harmony(PluginGuid);
-            _harmony.PatchAll();
+            _harmony.CreateClassProcessor(typeof(PlayerNamePatch)).Patch();
             Logger.LogInfo($"{PluginName} {PluginVersion} loaded with {AliasCount} aliases.");
         }
         catch (Exception exception)
         {
             enabled = false;
             Logger.LogError($"Failed to patch the player-name resolver: {exception}");
+        }
+    }
+
+    private void Start()
+    {
+        try
+        {
+            if (SharedDisplayNames.TryBind(() => _labelRefreshPending = true))
+            {
+                _harmony.CreateClassProcessor(typeof(SavedNamePatch)).Patch();
+                _harmony.CreateClassProcessor(typeof(LabelBoxPatch)).Patch();
+                _harmony.CreateClassProcessor(typeof(SharedNameLabelPatch)).Patch();
+                Logger.LogInfo("Showing the display names that Map Overhaul shares.");
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError($"Failed to show Map Overhaul's display names: {exception}");
         }
     }
 
@@ -78,12 +99,21 @@ internal sealed class Plugin : BaseUnityPlugin
             ReloadAliases("File change");
         }
 
-        if (_refreshPending)
+        if (_refreshPending || _labelRefreshPending)
         {
+            var refreshNames = _refreshPending;
             _refreshPending = false;
+            _labelRefreshPending = false;
             try
             {
-                PlayerNameCache.RefreshAll();
+                if (refreshNames)
+                {
+                    PlayerNameCache.RefreshAll();
+                }
+                else
+                {
+                    PlayerNameCache.RefreshLabels();
+                }
             }
             catch (Exception exception)
             {
@@ -120,6 +150,30 @@ internal sealed class Plugin : BaseUnityPlugin
         }
 
         return instance.TryResolve(steamId, steamName, logFallback: true, out displayName);
+    }
+
+    internal static string FindSharedName(ulong steamId)
+    {
+        var instance = _instance;
+        if (instance?._aliases == null || !instance._settings.Enabled.Value)
+        {
+            return null;
+        }
+
+        try
+        {
+            return SharedDisplayNames.Find(steamId, OriginalNameCache.Find(steamId), instance._aliases.Current);
+        }
+        catch (Exception exception)
+        {
+            if (!instance._sharedNameFailureLogged)
+            {
+                instance._sharedNameFailureLogged = true;
+                instance.Logger.LogWarning($"Map Overhaul could not supply a display name ({exception.GetType().Name}).");
+            }
+
+            return null;
+        }
     }
 
     internal bool TryGetAlias(ulong steamId, string steamName, out string displayName)

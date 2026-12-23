@@ -16,6 +16,11 @@ internal static class OriginalNameCache
         Names[steamId.m_SteamID] = name;
     }
 
+    public static string Find(ulong steamId)
+    {
+        return Names.TryGetValue(steamId, out var name) ? name : null;
+    }
+
     public static string GetOrRequest(NuclearOption.Networking.Player player)
     {
         if (player == null || player.SteamID == 0)
