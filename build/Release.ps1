@@ -37,6 +37,11 @@ $version = [string]$projectXml.Project.PropertyGroup.Version
 if ($version -notmatch '^\d+\.\d+\.\d+$') {
     throw "Invalid project version '$version'."
 }
+$label = [string]$projectXml.Project.PropertyGroup.PrereleaseLabel
+if ($label -notmatch '^(beta-\d+)?$') {
+    throw "Invalid prerelease label '$label'."
+}
+$releaseVersion = if ($label) { "$version-$label" } else { $version }
 
 $pluginVersionMatch = [regex]::Match(
     [IO.File]::ReadAllText($pluginSource),
@@ -76,7 +81,7 @@ function Copy-PackageFiles {
     }
     [IO.File]::WriteAllText(
         (Join-Path $Destination 'README.txt'),
-        $packageReadme.Replace('@VERSION@', $version),
+        $packageReadme.Replace('@VERSION@', $releaseVersion),
         [Text.UTF8Encoding]::new($false))
     Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $Destination 'LICENSE.txt')
 }
@@ -155,7 +160,7 @@ function Assert-Package {
 
 Invoke-DotNet @('clean', $solution, '-c', 'Release', '--nologo', '--verbosity', 'minimal', "/p:GamePath=$resolvedGamePath")
 Invoke-DotNet @('restore', $solution, '--nologo', '--verbosity', 'minimal', "/p:GamePath=$resolvedGamePath")
-Invoke-DotNet @('build', $solution, '-c', 'Release', '--no-restore', '--nologo', '--verbosity', 'minimal', "/p:GamePath=$resolvedGamePath")
+Invoke-DotNet @('build', $solution, '-c', 'Release', '--no-restore', '--nologo', '--verbosity', 'minimal', "/p:GamePath=$resolvedGamePath", "/p:PathMap=$root=ClientSideRenamer")
 Invoke-DotNet @('test', $tests, '-c', 'Release', '--no-build', '--no-restore', '--nologo', '--verbosity', 'minimal', "/p:GamePath=$resolvedGamePath")
 
 $pluginDll = Join-Path $root 'src\ClientSideRenamer\bin\Release\netstandard2.1\ClientSideRenamer.dll'
@@ -181,8 +186,8 @@ Copy-PackageFiles -Destination $nommStage -PluginDll $pluginDll
 $pluginDirectory = Join-Path $pluginStage 'BepInEx\plugins\ClientSideRenamer'
 Copy-PackageFiles -Destination $pluginDirectory -PluginDll $pluginDll
 
-$nommZip = Join-Path $artifacts "ClientSideRenamer-v$version-nomm.zip"
-$pluginZip = Join-Path $artifacts "ClientSideRenamer-v$version-plugin-only.zip"
+$nommZip = Join-Path $artifacts "ClientSideRenamer-v$releaseVersion-nomm.zip"
+$pluginZip = Join-Path $artifacts "ClientSideRenamer-v$releaseVersion-plugin-only.zip"
 $obsoleteZip = Join-Path $artifacts "ClientSideRenamer-v$version.zip"
 if (Test-Path -LiteralPath $obsoleteZip) {
     Remove-Item -LiteralPath $obsoleteZip -Force
@@ -211,7 +216,7 @@ $checksumLines = @(
 
 Remove-Item -LiteralPath $staging -Recurse -Force
 
-Write-Host "Release v$version from commit $sourceCommit passed build, test, and package validation."
+Write-Host "Release v$releaseVersion from commit $sourceCommit passed build, test, and package validation."
 Get-Item -LiteralPath $nommZip, $pluginZip, $checksumPath | ForEach-Object {
     [pscustomobject]@{
         Name = $_.Name

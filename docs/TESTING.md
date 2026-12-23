@@ -1,8 +1,25 @@
 # Testing and validation
 
-This document records what v0.1.1 has demonstrated and what remains open. It does not treat a successful build or a screenshot from one client as proof of multiplayer isolation.
+The results below cover v0.3.0-beta-1 and v0.1.1, including checks still open for each version. Neither a successful build nor a screenshot from one client proves multiplayer isolation.
 
-## Status recorded on 2026-08-31
+## Status of v0.3.0-beta-1
+
+Tests ran on Nuclear Option 0.35.3 (Steam build 27560655). In the two-player tests, both games ran on one PC with made-up names. The tests covered alias changes through file edits, **Save** and **Remove** in F1, and the `Enabled` switch.
+
+| Area | Status |
+| --- | --- |
+| The aircraft name, map label, map tooltip, and crash feed update after every alias change. | Observed |
+| The 3D HUD target label and the map target marker update after every alias change while the player stays targeted. | Observed |
+| The target screen, legacy HUD label, scoreboard, and chat show the current alias. | Observed |
+| Each player gets one "joined the game" line, even after alias changes. | Observed |
+| Names chosen in Map Overhaul appear, change, and disappear. Your own alias takes priority. If a chosen name matches someone else's name, the Steam name appears instead. | Observed |
+| The Renamer works without Map Overhaul and with Map Overhaul 0.7.7, which doesn't support chosen names. | Observed |
+| The player without the mod sees only Steam names, whether joining a host with the mod or hosting a player with the mod. | Observed on one PC |
+| Roster settings from v0.2.1 stay in the config file. The Renamer doesn't use them or show them in F1. | Observed |
+| A Steam game on two PCs | Not tested |
+| A player whose Steam name arrives late | Not tested |
+
+## Status of v0.1.1, recorded on 2026-08-31
 
 | Area | Status | Evidence or remaining work |
 | --- | --- | --- |
@@ -42,7 +59,7 @@ For a cached rerun without package restore:
 dotnet test .\tests\ClientSideRenamer.Tests\ClientSideRenamer.Tests.csproj --no-restore -p:GamePath='D:\SteamLibrary\steamapps\common\Nuclear Option'
 ```
 
-Current result: 35 passed, 0 failed, 0 skipped.
+Current result: 49 passed, 0 failed, 0 skipped.
 
 The tests cover:
 
@@ -59,6 +76,7 @@ The tests cover:
 - 100-player picker sorting and search;
 - deterministic duplicate-ID handling and roster-change selection;
 - long Unicode player-label truncation;
+- the priority order for aliases and names chosen in Map Overhaul, and how the Renamer shortens long names;
 - watcher failure reporting and repeated disable and re-enable binding.
 
 The suite does not load BepInEx, Harmony, Steamworks, Unity, or Nuclear Option runtime objects. It does not cover configuration path resolution, watcher debounce, cache refresh, F1 behavior, game-version compatibility, or multiplayer isolation.
@@ -149,7 +167,7 @@ Treat a newly created modded-client event that uses the old name as a display-co
 
 ## Release acceptance criteria
 
-v0.1.1 is ready for a wider test only when:
+A release is ready for a wider test only when:
 
 - the focused automated suite passes;
 - a release build succeeds against the current installed game;

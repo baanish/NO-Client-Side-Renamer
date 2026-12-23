@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0-beta-1 pre-release - 2026-12-24
+
+Tested on Nuclear Option 0.35.3.
+
+### Added
+
+- With Map Overhaul 0.8.0-beta-1 and sharing turned on, you can see your teammates' chosen names in place of their Steam names. Your own alias for a player always takes priority.
+
+### Fixed
+
+- The aircraft name now updates every time you change an alias. Previously, the map label, map tooltip, and kill and crash feed showed only the first change.
+- The 3D HUD target label and the map target marker now show the new alias even if you keep the player targeted.
+- Changing an alias no longer adds a second "joined the game" line for players already in the match.
+
+### Not included
+
+- This beta has no shared CSV rosters. If you upgrade from 0.2.0 or 0.2.1, you keep your aliases in `aliases.json` and your other settings. If a player's name came only from a roster, you'll see their Steam name instead. See [Upgrade from v0.2.0 or v0.2.1](docs/USER_GUIDE.md#upgrade-from-v020-or-v021).
+
+## 0.2.0 and 0.2.1 pre-releases - 2026-09-09
+
+These test builds added shared CSV rosters. Version 0.3.0-beta-1 doesn't include them. See the release pages for [0.2.0](https://github.com/baanish/NO-Client-Side-Renamer/releases/tag/v0.2.0) and [0.2.1](https://github.com/baanish/NO-Client-Side-Renamer/releases/tag/v0.2.1).
+
 ## 0.1.1 pre-release - 2026-08-31
 
 ### Changed
