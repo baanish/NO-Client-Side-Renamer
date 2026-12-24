@@ -1,13 +1,14 @@
 # User guide
 
-This guide covers Nuclear Option Client-Side Renamer v0.1.1. The mod is intended for controlled testing only. Vanilla-peer isolation has not passed in either join direction. See [Testing](TESTING.md).
+Nuclear Option Client-Side Renamer v0.3.0-beta-1 is a test build. See [what has and hasn't been tested](TESTING.md).
 
 ## Requirements
 
-- Nuclear Option
+- Nuclear Option 0.35.3 or 0.35.4
 - BepInEx 5 installed for Nuclear Option
 - `ClientSideRenamer.dll`
 - BepInEx Configuration Manager if you want to add aliases from the F1 menu
+- Map Overhaul 0.8.0-beta-1 if you want to see your teammates' chosen names
 
 Configuration Manager is a soft dependency. The renamer loads and reads `aliases.json` without it.
 
@@ -53,6 +54,22 @@ The generated alias file contains two disabled examples. It does not activate an
 }
 ```
 
+## Upgrade from v0.2.0 or v0.2.1
+
+**This beta has no shared CSV rosters.** If a player's name came only from a roster, you'll see their Steam name instead. To keep using a roster, stay on v0.2.1. To keep individual names in this beta, add them as your own aliases.
+
+To upgrade, close the game and replace `ClientSideRenamer.dll`. You keep your aliases in `aliases.json` and your other settings.
+
+### Remove a saved roster password
+
+**Your old roster settings, including the address and password, stay in the config file in plain text.** This beta doesn't use them or show them in F1. If you might go back to v0.2.1 and use its rosters again, leave those settings in place.
+
+To remove the roster settings:
+
+1. Close the game.
+2. Open `BepInEx/config/com.baanish.nuclearoption.clientsiderenamer.cfg` in a text editor.
+3. Delete every section whose heading starts with `[Remote CSV`. There can be up to eight: `[Remote CSV]`, `[Remote CSV 2]`, and so on.
+
 ## Add or change an alias in F1
 
 1. Enter a match with the target player.
@@ -76,6 +93,35 @@ Select **Remove** to delete both the player's SteamID64 entry and an exact name-
 
 The list reads nonzero-SteamID players from the active game registry. Its viewport stays eight rows tall and scrolls when more players match. Search is case-insensitive and matches the original name or full SteamID64. The list does not populate from the main menu or Steam lobby browser. Spectator coverage has not been verified, and zero-ID entries such as a dedicated-server identity are excluded.
 
+## Names chosen in Map Overhaul
+
+You can see a teammate's chosen name in place of their Steam name on the game's scoreboard, HUD, map, and target screen, and in chat.
+
+You both need **Map Overhaul 0.8.0-beta-1 with sharing turned on**. Your teammate must also enter the name they want you to see in **F1 → Map Tools / Sharing → My display name**.
+
+### Turn on sharing
+
+1. Join a side in a multiplayer match, open the full map, and press `H` for the tools menu.
+2. Select **Channels**. If you have no channels under **Broadcast**, add one.
+3. Select **Sharing: Off** to change it to **Sharing: On**, then select **Apply**.
+
+To hide chosen names, turn off **Show teammate display names** in Map Overhaul's **Map Tools / Sharing** settings.
+
+### Which name you see
+
+The Renamer shows the first available name in this order:
+
+1. Your alias for the player's SteamID64
+2. Your alias for the player's exact Steam name
+3. The name your teammate chose in Map Overhaul
+4. Their Steam name
+
+If a chosen name matches another player's Steam name, your alias for someone else, or another teammate's chosen name, you'll see your teammate's Steam name instead. If a name is too long for its label, it ends in `...`.
+
+The kill feed, the target list, the first line of the map tooltip, chat mentions, the chat hover card, and the vote-kick panel keep the Steam name instead of the chosen name.
+
+The Renamer never saves a chosen name to a file.
+
 ## Edit the JSON file directly
 
 Each object in `players` has four required fields:
@@ -85,7 +131,7 @@ Each object in `players` has four required fields:
 | `enabled` | Applies the entry when `true`. Disabled rows are retained but do not rename a player. |
 | `steamId` | Canonical public individual SteamID64. Leave blank only for a temporary name fallback. |
 | `steamName` | Original Steam persona name. Required when `steamId` is blank and retained as context on ID entries. |
-| `displayName` | Display alias. It must contain a non-whitespace character. v0.1.1 does not impose a length or character limit. |
+| `displayName` | Display alias. It must contain a non-whitespace character. The mod does not impose a length or character limit. |
 
 `schemaVersion` must be `1`.
 
@@ -129,7 +175,7 @@ If the alias file is deleted after a successful load, the plugin recreates it fr
 
 If the configured directory cannot be watched, the plugin keeps the loaded aliases and manual reload available. It reports the watcher error in F1 and `BepInEx/LogOutput.log`. Create or correct the directory, then toggle `ReloadOnChange` off and on to retry.
 
-After a successful reload, the plugin clears the game's shared player-name cache, resets each loaded player's cached name, and invokes the game's existing persona-state refresh path. Existing displays should update without reconnecting, but text already captured by an event notification is not rewritten.
+After a successful reload, the plugin clears the game's shared player-name cache, resets each loaded player's cached name, and invokes the game's existing persona-state refresh path. It then refreshes the aircraft names, target labels, and player lists that keep their own copy. Existing displays should update without reconnecting, but text already captured by an event notification is not rewritten.
 
 If a reload finds malformed JSON or an invalid document, the plugin:
 
@@ -142,7 +188,10 @@ Fix the file, save it, and wait for automatic reload or select **Reload now**. T
 
 ## Known limits
 
-- Vanilla-peer isolation is unproven when joining and hosting. Do not use v0.1.1 for ordinary multiplayer.
+- Over Steam on two PCs, a player without the mod joined a host with the mod and saw only Steam names.
+- When a player with the mod joined a host without it, the host saw only Steam names. This was tested on one PC only, not over Steam.
+- When you look at a friendly aircraft, its label keeps the old alias if you change it while the label is visible.
+- If a player's Steam name arrives while the scoreboard is open, their row can show the Steam name instead of the name they chose in Map Overhaul until you reopen the scoreboard.
 - Aliases may appear in host-local logs, ban-list labels, and local third-party recordings. This does not by itself mean a vanilla peer received the alias.
 - Lobby-browser titles are not renamed.
 - The F1 roster excludes zero-ID entries, and spectator coverage is unverified.
@@ -162,6 +211,10 @@ Join a match and reopen the plugin section. The editor reads the active player r
 ### A JSON edit did not appear
 
 Check that `ReloadOnChange` is enabled, then select **Reload now**. Read `BepInEx/LogOutput.log` for validation or file-access errors. The F1 panel also shows the resolved alias-file path.
+
+### A teammate's chosen name does not appear
+
+Check that you're on the same side and both have Map Overhaul 0.8.0-beta-1 with sharing turned on. If you have an alias for that teammate, it takes priority. The Renamer won't show a chosen name that matches someone else's name.
 
 ### The old name remains in one notification
 

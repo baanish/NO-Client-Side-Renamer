@@ -1,17 +1,30 @@
 Nuclear Option Client-Side Renamer v@VERSION@
 
-PRERELEASE
+TEST BUILD
 
-Use this build only for controlled isolation testing. A vanilla
-peer has not confirmed isolation when the modded player joins or hosts. The
-modded-host direction is the higher-risk case because the name resolver is
-process-wide.
+Upgrading from v0.2.0 or v0.2.1
+
+This beta has no shared CSV rosters. If a player's name came only from a
+roster, you'll see their Steam name instead. You keep your own aliases and
+other settings.
+
+Your roster address and password stay in plain text in the .cfg file
+listed under Install. This beta doesn't use them. To remove them:
+
+1. Close the game.
+2. Open the .cfg file in a text editor.
+3. Delete every section whose heading starts with "[Remote CSV".
+   There can be up to eight.
 
 Requirements
 
-- Nuclear Option 0.34.2, tested on Steam build 24724372
+- Nuclear Option 0.35.3 or 0.35.4. Tests ran on 0.35.3 (Steam build
+  27560655). Only some checks were repeated on 0.35.4 (Steam build
+  27635720).
 - BepInEx 5, tested with 5.4.23.4
 - BepInEx Configuration Manager, optional for the in-game editor
+- Map Overhaul 0.8.0-beta-1 with sharing turned on, only if you want to
+  see your teammates' chosen names
 
 Install
 
@@ -39,7 +52,10 @@ Automatic file watching is best effort. Restart the game if an edit is missed.
 
 Known limits
 
-- Vanilla-peer isolation is unproven in both join directions.
+- Over Steam on two PCs, a player without the mod joined a host with the
+  mod and saw only Steam names.
+- When a player with the mod joined a host without it, the host saw only
+  Steam names. This was tested on one PC only, not over Steam.
 - Host-local logs, ban-list labels, and third-party recordings may contain
   aliases even when vanilla peers do not receive them.
 - Text rendered before a reload is not rewritten.

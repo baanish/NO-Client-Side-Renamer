@@ -2,7 +2,7 @@
 
 Use local callsigns for Nuclear Option players without changing their Steam identities. This BepInEx 5 plugin maps SteamID64 values to display aliases and applies them when the game resolves player names.
 
-> **v0.1.1 test status:** Remote aliases have been observed on the modded client's tactical map, HUD marker, aircraft MFD, scoreboard, and event notifications. The bounded editor has been observed with 28 players and is covered by 100-player tests. A vanilla peer has not confirmed isolation in either join direction. **Use this prerelease only for controlled testing, not ordinary multiplayer.**
+> **v0.3.0-beta-1 is a test build for Nuclear Option 0.35.3 and 0.35.4.** This beta has no shared CSV rosters. If you use them in v0.2.0 or v0.2.1, [read the upgrade instructions](docs/USER_GUIDE.md#upgrade-from-v020-or-v021) before installing. See [what has and hasn't been tested on each game version](docs/TESTING.md).
 
 ## Install
 
@@ -32,9 +32,11 @@ Configuration Manager is optional. Without it, edit `aliases.json` directly and 
 
 ## Names chosen in Map Overhaul
 
-With a version of Map Overhaul that shares display names installed too, a teammate's chosen name shows in place of their Steam name. Your own alias for a player always wins. Neither mod needs the other. To hide chosen names, turn off **Show teammate display names** in Map Overhaul.
+To see a teammate's chosen name in place of their Steam name, install Map Overhaul 0.8.0-beta-1 and [turn on sharing](docs/USER_GUIDE.md#names-chosen-in-map-overhaul). Your own alias for that player always takes priority.
 
-The kill feed, chat mentions, and the vote-kick panel keep the Steam name.
+Neither mod needs the other. To hide chosen names, turn off **Show teammate display names** in Map Overhaul.
+
+The kill feed, the target list, chat mentions, and the vote-kick panel keep the Steam name instead of the chosen name.
 
 ## Documentation
 
@@ -57,7 +59,11 @@ The release DLL is written to `src/ClientSideRenamer/bin/Release/netstandard2.1/
 
 ## Scope and release gate
 
-The plugin changes the name returned by a central game resolver. It does not modify Steam authentication or player IDs. The hook can reach multiple name consumers, but the host and server code share a process when a player hosts a match. Until the host-direction test passes, the project must not claim that aliases can never appear on a vanilla peer.
+The plugin changes the name returned by a central game resolver. It does not modify Steam authentication or player IDs. The hook can reach multiple name consumers, but the host and server code share a process when a player hosts a match.
+
+Over Steam on two PCs, a player without the mod joined a host with the mod and saw only Steam names.
+
+When a player with the mod joined a host without it, the host saw only Steam names. This was tested on one PC only, not over Steam. Until this test also passes over Steam, the project must not claim that players without the mod can never see aliases.
 
 Lobby-browser titles are out of scope because they use separate Steam lobby metadata. Host-local logs, ban-list labels, and local third-party recordings may contain an alias even when no vanilla peer receives it.
 
