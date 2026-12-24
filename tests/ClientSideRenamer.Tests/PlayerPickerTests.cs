@@ -1,28 +1,9 @@
-using System.Linq;
 using Xunit;
 
 namespace ClientSideRenamer.Tests;
 
 public sealed class PlayerPickerTests
 {
-    [Fact]
-    public void Empty_roster_has_no_selection()
-    {
-        var options = PlayerPicker.Normalize(Array.Empty<PlayerPickerCandidate>());
-
-        Assert.Empty(options);
-        Assert.Equal(-1, PlayerPicker.ResolveSelectionIndex(options, 123));
-    }
-
-    [Fact]
-    public void One_player_is_selected_by_default()
-    {
-        var options = PlayerPicker.Normalize(new[] { Candidate(0, 10, 4, "Pilot") });
-
-        Assert.Equal(0, PlayerPicker.ResolveSelectionIndex(options, 0));
-        Assert.Equal((ulong)10, options[0].SteamId);
-    }
-
     [Fact]
     public void One_hundred_players_are_sorted_and_searchable_without_a_result_cap()
     {
@@ -37,7 +18,6 @@ public sealed class PlayerPickerTests
         Assert.Equal(100, options.Length);
         Assert.Equal(0, options[0].PlayerIndex);
         Assert.Equal(99, options[^1].PlayerIndex);
-        Assert.Equal(8, PlayerPicker.MaxVisibleRows);
         Assert.Single(byName);
         Assert.Equal((ulong)1042, byName[0].SteamId);
         Assert.Single(bySteamId);

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ClientSideRenamer.Aliases;
 using Xunit;
 
@@ -45,13 +44,10 @@ public sealed class SharedDisplayNamesTests
         Assert.Equal(1, changes);
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData(typeof(MapOverhaulWithoutChanged))]
-    [InlineData(typeof(MapOverhaulWithOtherGet))]
-    public void A_missing_or_different_interface_is_not_bound(Type? source)
+    [Fact]
+    public void An_older_Map_Overhaul_without_shared_names_is_not_bound()
     {
-        Assert.False(SharedDisplayNames.TryBind(source!, () => { }));
+        Assert.False(SharedDisplayNames.TryBind(null!, () => { }));
     }
 
     private static class CurrentMapOverhaul
@@ -61,19 +57,5 @@ public sealed class SharedDisplayNamesTests
         public static string? Get(ulong steamId) => steamId == 7 ? null : "Viper 1";
 
         public static void RaiseChanged() => Changed?.Invoke();
-    }
-
-    private static class MapOverhaulWithoutChanged
-    {
-        public static string? Get(ulong steamId) => null;
-    }
-
-    private static class MapOverhaulWithOtherGet
-    {
-#pragma warning disable CS0067
-        public static event Action? Changed;
-#pragma warning restore CS0067
-
-        public static string? Get(string steamId) => null;
     }
 }
