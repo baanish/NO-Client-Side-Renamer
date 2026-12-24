@@ -18,7 +18,9 @@ listed under Install. This beta doesn't use them. To remove them:
 
 Requirements
 
-- Nuclear Option 0.35.3, tested on Steam build 27560655
+- Nuclear Option 0.35.3 or 0.35.4. Tests ran on 0.35.3 (Steam build
+  27560655). Only some checks were repeated on 0.35.4 (Steam build
+  27635720).
 - BepInEx 5, tested with 5.4.23.4
 - BepInEx Configuration Manager, optional for the in-game editor
 - Map Overhaul 0.8.0-beta-1 with sharing turned on, only if you want to

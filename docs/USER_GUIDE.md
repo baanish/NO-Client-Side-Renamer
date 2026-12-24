@@ -4,7 +4,7 @@ Nuclear Option Client-Side Renamer v0.3.0-beta-1 is a test build. See [what has 
 
 ## Requirements
 
-- Nuclear Option 0.35.3
+- Nuclear Option 0.35.3 or 0.35.4
 - BepInEx 5 installed for Nuclear Option
 - `ClientSideRenamer.dll`
 - BepInEx Configuration Manager if you want to add aliases from the F1 menu

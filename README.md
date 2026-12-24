@@ -2,7 +2,7 @@
 
 Use local callsigns for Nuclear Option players without changing their Steam identities. This BepInEx 5 plugin maps SteamID64 values to display aliases and applies them when the game resolves player names.
 
-> **v0.3.0-beta-1 is a test build for Nuclear Option 0.35.3.** This beta has no shared CSV rosters. If you use them in v0.2.0 or v0.2.1, [read the upgrade instructions](docs/USER_GUIDE.md#upgrade-from-v020-or-v021) before installing. See [what has and hasn't been tested](docs/TESTING.md).
+> **v0.3.0-beta-1 is a test build for Nuclear Option 0.35.3 and 0.35.4.** This beta has no shared CSV rosters. If you use them in v0.2.0 or v0.2.1, [read the upgrade instructions](docs/USER_GUIDE.md#upgrade-from-v020-or-v021) before installing. See [what has and hasn't been tested on each game version](docs/TESTING.md).
 
 ## Install
 

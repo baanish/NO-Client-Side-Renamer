@@ -4,7 +4,21 @@ The results below cover v0.3.0-beta-1 and v0.1.1, including checks still open fo
 
 ## Status of v0.3.0-beta-1
 
-Tests ran on Nuclear Option 0.35.3 (Steam build 27560655). In the two-player tests, both games ran on one PC with made-up names. The tests covered alias changes through file edits, **Save** and **Remove** in F1, and the `Enabled` switch.
+The table below shows the results for Nuclear Option 0.35.3 (Steam build 27560655). In the two-player tests, both games ran on one PC with made-up names.
+
+On **0.35.4** (Steam build 27635720), only these checks were repeated:
+
+- Starting the game for the first time with a fresh config.
+- Upgrading from v0.2.1.
+- Changing aliases while the player without the mod hosted. On both versions, the checks covered file edits, **Save** and **Remove** in F1, and the `Enabled` switch.
+- Showing names chosen in Map Overhaul when both players had the mod.
+
+The following checks ran on 0.35.3 but not on 0.35.4:
+
+- A player without the mod joining a host with the mod.
+- Running the Renamer with Map Overhaul 0.7.7, which doesn't support chosen names.
+
+Neither version was tested in a Steam game on two PCs or with a player whose Steam name arrived late.
 
 | Area | Status |
 | --- | --- |

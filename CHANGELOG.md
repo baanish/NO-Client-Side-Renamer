@@ -2,7 +2,7 @@
 
 ## 0.3.0-beta-1 pre-release - 2026-12-24
 
-Tested on Nuclear Option 0.35.3.
+Tested on Nuclear Option 0.35.3. Only some checks were repeated on 0.35.4.
 
 ### Added
 

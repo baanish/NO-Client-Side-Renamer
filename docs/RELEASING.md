@@ -43,7 +43,7 @@ Neither archive contains game assemblies, BepInEx, Configuration Manager, genera
 
 ## Publish the GitHub prerelease
 
-Review the source diff and [release notes](release-notes/v0.3.0-beta-1.md) before committing. Build the packages from that clean commit. Create the annotated `v0.3.0-beta-1` tag only after the build, tests, and package validation pass.
+Review the source diff and [release notes](release-notes/v0.3.0-beta-1.md) before committing. Build the packages from that clean commit. Create the `v0.3.0-beta-1` tag only after the build, tests, and package validation pass.
 
 Push the commit and tag, then publish a GitHub prerelease. **Do not mark it as the latest release.** Upload the assets in this order:
 
