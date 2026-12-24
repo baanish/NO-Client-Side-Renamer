@@ -4,7 +4,7 @@ The results below cover v0.3.0-beta-1 and v0.1.1, including checks still open fo
 
 ## Status of v0.3.0-beta-1
 
-The table below shows the results for Nuclear Option 0.35.3 (Steam build 27560655). In the two-player tests, both games ran on one PC with made-up names.
+Unless a row says otherwise, the table below shows results for Nuclear Option 0.35.3 (Steam build 27560655). Except for the Steam games on two PCs, both games in each two-player test ran on one PC with made-up names.
 
 On **0.35.4** (Steam build 27635720), only these checks were repeated:
 
@@ -13,12 +13,14 @@ On **0.35.4** (Steam build 27635720), only these checks were repeated:
 - Changing aliases while the player without the mod hosted. On both versions, the checks covered file edits, **Save** and **Remove** in F1, and the `Enabled` switch.
 - Showing names chosen in Map Overhaul when both players had the mod.
 
-The following checks ran on 0.35.3 but not on 0.35.4:
+The 0.35.4 tests also included two games **over Steam on two PCs**:
 
-- A player without the mod joining a host with the mod.
-- Running the Renamer with Map Overhaul 0.7.7, which doesn't support chosen names.
+- **Both players had the Renamer and Map Overhaul 0.8.0-beta-1.** Each player saw the other's chosen name. When a player changed or cleared their chosen name, the other saw it change or disappear. A player's own alias took priority.
+- **A player without the mod joined a host who had only the Renamer.** The host saw the alias, then the updated alias. The joining player saw only Steam names and one "joined the game" line per player.
 
-Neither version was tested in a Steam game on two PCs or with a player whose Steam name arrived late.
+The Renamer was tested with Map Overhaul 0.7.7 on 0.35.3 but not on 0.35.4. Map Overhaul 0.7.7 doesn't support chosen names.
+
+The Steam tests didn't cover a player with the mod joining a host without it or a dropped connection. Neither game version was tested with a player whose Steam name arrived late.
 
 | Area | Status |
 | --- | --- |
@@ -28,9 +30,11 @@ Neither version was tested in a Steam game on two PCs or with a player whose Ste
 | Each player gets one "joined the game" line, even after alias changes. | Observed |
 | Names chosen in Map Overhaul appear, change, and disappear. Your own alias takes priority. If a chosen name matches someone else's name, the Steam name appears instead. | Observed |
 | The Renamer works without Map Overhaul and with Map Overhaul 0.7.7, which doesn't support chosen names. | Observed |
-| The player without the mod sees only Steam names, whether joining a host with the mod or hosting a player with the mod. | Observed on one PC |
+| A player without the mod joins a host with the mod and sees only Steam names. | Observed on one PC and over Steam on two PCs (0.35.4) |
+| A host without the mod sees only Steam names when a player with the mod joins. | Observed on one PC only |
 | Roster settings from v0.2.1 stay in the config file. The Renamer doesn't use them or show them in F1. | Observed |
-| A Steam game on two PCs | Not tested |
+| Names chosen in Map Overhaul appear, change, and disappear in a Steam game on two PCs. | Observed on 0.35.4 |
+| A dropped connection in a Steam game | Not tested |
 | A player whose Steam name arrives late | Not tested |
 
 ## Status of v0.1.1, recorded on 2026-08-31

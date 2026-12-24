@@ -188,7 +188,8 @@ Fix the file, save it, and wait for automatic reload or select **Reload now**. T
 
 ## Known limits
 
-- In two-player tests on one PC, the player without the mod saw only Steam names, whether hosting or joining. For this version, the same test hasn't been run over Steam on two PCs.
+- Over Steam on two PCs, a player without the mod joined a host with the mod and saw only Steam names.
+- When a player with the mod joined a host without it, the host saw only Steam names. This was tested on one PC only, not over Steam.
 - When you look at a friendly aircraft, its label keeps the old alias if you change it while the label is visible.
 - If a player's Steam name arrives while the scoreboard is open, their row can show the Steam name instead of the name they chose in Map Overhaul until you reopen the scoreboard.
 - Aliases may appear in host-local logs, ban-list labels, and local third-party recordings. This does not by itself mean a vanilla peer received the alias.

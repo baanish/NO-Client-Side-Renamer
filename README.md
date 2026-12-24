@@ -61,7 +61,9 @@ The release DLL is written to `src/ClientSideRenamer/bin/Release/netstandard2.1/
 
 The plugin changes the name returned by a central game resolver. It does not modify Steam authentication or player IDs. The hook can reach multiple name consumers, but the host and server code share a process when a player hosts a match.
 
-In two-player tests on one PC, the player without the mod saw only Steam names, whether hosting or joining. Until the same test passes over Steam on two PCs, the project must not claim that players without the mod can never see aliases.
+Over Steam on two PCs, a player without the mod joined a host with the mod and saw only Steam names.
+
+When a player with the mod joined a host without it, the host saw only Steam names. This was tested on one PC only, not over Steam. Until this test also passes over Steam, the project must not claim that players without the mod can never see aliases.
 
 Lobby-browser titles are out of scope because they use separate Steam lobby metadata. Host-local logs, ban-list labels, and local third-party recordings may contain an alias even when no vanilla peer receives it.
 

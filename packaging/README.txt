@@ -52,9 +52,10 @@ Automatic file watching is best effort. Restart the game if an edit is missed.
 
 Known limits
 
-- In two-player tests on one PC, the player without the mod saw only Steam
-  names, whether hosting or joining. For this version, the same test hasn't
-  been run over Steam on two PCs.
+- Over Steam on two PCs, a player without the mod joined a host with the
+  mod and saw only Steam names.
+- When a player with the mod joined a host without it, the host saw only
+  Steam names. This was tested on one PC only, not over Steam.
 - Host-local logs, ban-list labels, and third-party recordings may contain
   aliases even when vanilla peers do not receive them.
 - Text rendered before a reload is not rewritten.
