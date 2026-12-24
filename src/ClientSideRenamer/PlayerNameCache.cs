@@ -1,5 +1,7 @@
 using HarmonyLib;
 using NuclearOption.Networking;
+using NuclearOption.PhysicalHUD;
+using UnityEngine.UI;
 
 namespace ClientSideRenamer;
 
@@ -10,6 +12,12 @@ internal static class PlayerNameCache
 
     private static readonly AccessTools.FieldRef<Player, float> LastRequestedNameTimeRef =
         AccessTools.FieldRefAccess<Player, float>("_lastRequestedNameTime");
+
+    private static readonly AccessTools.FieldRef<PhysicalHMDCenter, Unit> HudCachedTargetRef =
+        AccessTools.FieldRefAccess<PhysicalHMDCenter, Unit>("cachedTarget");
+
+    private static readonly AccessTools.FieldRef<TargetMarker, Text> MapMarkerPlayerTextRef =
+        AccessTools.FieldRefAccess<TargetMarker, Text>("infoPlayer");
 
     public static void RefreshAll()
     {
@@ -24,6 +32,33 @@ internal static class PlayerNameCache
             PlayerNameCacheRef(player) = null;
             LastRequestedNameTimeRef(player) = float.NegativeInfinity;
             player.Steam_OnPersonaStateChanged();
+            if (player.Aircraft != null)
+            {
+                player.Aircraft.SetUnitName();
+            }
+        }
+
+        RefreshTargetLabels();
+    }
+
+    private static void RefreshTargetLabels()
+    {
+        if (PhysicalHMDCenter.i != null)
+        {
+            HudCachedTargetRef(PhysicalHMDCenter.i) = null;
+        }
+
+        if (DynamicMap.i == null)
+        {
+            return;
+        }
+
+        foreach (var marker in DynamicMap.i.mapMarkers.OfType<TargetMarker>())
+        {
+            if (marker.GetUnit() is Aircraft aircraft && aircraft.Player != null)
+            {
+                MapMarkerPlayerTextRef(marker).text = aircraft.Player.GetDisplayName(PlayerNameContext.Other);
+            }
         }
     }
 }
