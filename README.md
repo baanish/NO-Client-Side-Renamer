@@ -30,6 +30,12 @@ The editor writes the alias file through a same-directory temporary file and inv
 
 Configuration Manager is optional. Without it, edit `aliases.json` directly and rely on best-effort file watching or a restart. With it, **Reload now** provides a manual reload.
 
+## Names chosen in Map Overhaul
+
+With a version of Map Overhaul that shares display names installed too, a teammate's chosen name shows in place of their Steam name. Your own alias for a player always wins. Neither mod needs the other. To hide chosen names, turn off **Show teammate display names** in Map Overhaul.
+
+The kill feed, chat mentions, and the vote-kick panel keep the Steam name.
+
 ## Documentation
 
 - [User guide](docs/USER_GUIDE.md): installation, configuration, JSON editing, reload behavior, and troubleshooting.
