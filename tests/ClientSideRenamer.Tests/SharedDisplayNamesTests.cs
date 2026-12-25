@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ClientSideRenamer.Aliases;
 using Xunit;
 

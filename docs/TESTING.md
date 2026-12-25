@@ -77,8 +77,6 @@ For a cached rerun without package restore:
 dotnet test .\tests\ClientSideRenamer.Tests\ClientSideRenamer.Tests.csproj --no-restore -p:GamePath='D:\SteamLibrary\steamapps\common\Nuclear Option'
 ```
 
-Current result: 49 passed, 0 failed, 0 skipped.
-
 The tests cover:
 
 - initial file and parent-directory creation;

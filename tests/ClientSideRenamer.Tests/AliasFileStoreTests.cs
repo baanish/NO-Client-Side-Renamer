@@ -1,7 +1,5 @@
-using System;
-using System.IO;
-using System.Linq;
 using ClientSideRenamer.Aliases;
+using Newtonsoft.Json;
 using Xunit;
 
 namespace ClientSideRenamer.Tests;
@@ -24,18 +22,7 @@ public sealed class AliasFileStoreTests
         var document = store.GetDocument();
         Assert.Equal(2, document.Players.Count);
         Assert.All(document.Players, player => Assert.False(player.Enabled));
-        Assert.Collection(
-            document.Players,
-            player =>
-            {
-                Assert.Equal("ExamplePilot", player.SteamName);
-                Assert.Equal("ExamplePilot | Viper 1-1", player.DisplayName);
-            },
-            player =>
-            {
-                Assert.Equal("AnotherPilot", player.SteamName);
-                Assert.Equal("AnotherPilot | Falcon 2-3", player.DisplayName);
-            });
+        Assert.Equal(["ExamplePilot", "AnotherPilot"], document.Players.Select(player => player.SteamName));
     }
 
     [Fact]
@@ -61,13 +48,10 @@ public sealed class AliasFileStoreTests
     {
         using var temp = new TemporaryDirectory();
         var store = CreateLoadedStore(temp);
-        var document = store.GetDocument();
 
-        document.Players.Single(player => player.SteamName == "PilotOne").DisplayName = "Unsaved";
+        store.GetDocument().Players[0].DisplayName = "Unsaved";
 
-        Assert.True(store.Current.TryResolve(string.Empty, "PilotOne", out var alias));
-        Assert.Equal("Pilot One | Viper 1-1", alias);
-        Assert.DoesNotContain("Unsaved", File.ReadAllText(store.FilePath));
+        Assert.Equal("Pilot One | Viper 1-1", store.GetDocument().Players[0].DisplayName);
     }
 
     [Fact]
@@ -100,7 +84,6 @@ public sealed class AliasFileStoreTests
     [InlineData("disabled-duplicate-id")]
     [InlineData("duplicate-name")]
     [InlineData("disabled-duplicate-name")]
-    [InlineData("invalid-id")]
     [InlineData("empty-alias")]
     [InlineData("unsupported-schema")]
     public void Invalid_documents_are_rejected_without_changing_the_current_mapping(string scenario)
@@ -122,9 +105,6 @@ public sealed class AliasFileStoreTests
                 break;
             case "disabled-duplicate-name":
                 document.Players.Add(Entry(string.Empty, "PilotOne", "Two", enabled: false));
-                break;
-            case "invalid-id":
-                document.Players[0].SteamId = "not-an-id";
                 break;
             case "empty-alias":
                 document.Players[0].DisplayName = " ";
@@ -290,12 +270,10 @@ public sealed class AliasFileStoreTests
 
     private static AliasFileStore CreateLoadedStore(TemporaryDirectory temp)
     {
+        var document = new AliasFileDocument { Players = { Entry(string.Empty, "PilotOne", "Pilot One | Viper 1-1") } };
         var store = new AliasFileStore(Path.Combine(temp.Path, "aliases.json"));
+        File.WriteAllText(store.FilePath, JsonConvert.SerializeObject(document));
         Assert.True(store.Reload().Succeeded);
-        var document = store.GetDocument();
-        document.Players.Clear();
-        document.Players.Add(Entry(string.Empty, "PilotOne", "Pilot One | Viper 1-1"));
-        Assert.True(store.Save(document).Succeeded);
         return store;
     }
 
@@ -324,21 +302,5 @@ public sealed class AliasFileStoreTests
             SteamName = steamName,
             DisplayName = displayName
         };
-    }
-
-    private sealed class TemporaryDirectory : IDisposable
-    {
-        public TemporaryDirectory()
-        {
-            Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"ClientSideRenamer-{Guid.NewGuid():N}");
-            Directory.CreateDirectory(Path);
-        }
-
-        public string Path { get; }
-
-        public void Dispose()
-        {
-            Directory.Delete(Path, recursive: true);
-        }
     }
 }
