@@ -5,7 +5,7 @@ namespace ClientSideRenamer.Tests;
 public sealed class ReloadWatcherTests
 {
     [Fact]
-    public void Missing_directory_is_reported_without_throwing()
+    public void Missing_directory_is_reported_and_can_be_bound_once_created()
     {
         using var temp = new TemporaryDirectory();
         using var watcher = new ReloadWatcher();
@@ -16,6 +16,9 @@ public sealed class ReloadWatcherTests
         Assert.False(succeeded);
         Assert.NotEmpty(error);
         Assert.False(watcher.Poll());
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        Assert.True(watcher.TryBind(path, enabled: true, out error), error);
     }
 
     [Fact]
